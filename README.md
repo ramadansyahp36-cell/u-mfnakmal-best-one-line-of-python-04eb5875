@@ -9,7 +9,7 @@ A whole spinning, shaded 3D donut — rendered live in your terminal — in **on
 ## The line
 
 ```python
-import math as m,time;W,H=80,22;CT=[m.cos(i*.07) for i in range(90)];ST=[m.sin(i*.07) for i in range(90)];CP=[m.cos(i*.03) for i in range(210)];SP=[m.sin(i*.03) for i in range(210)];[(lambda A,B,z,o:((sa:=m.sin(A)),(ca:=m.cos(A)),(sb:=m.sin(B)),(cb:=m.cos(B)),[((ct:=CT[t]),(st:=ST[t]),(cp:=CP[p]),(sp:=SP[p]),(cx:=2+ct),(cy:=st),(X:=cx*(cb*cp+sa*sb*sp)-cy*ca*sb),(Y:=cx*(sb*cp-sa*cb*sp)+cy*ca*cb),(Z:=5+ca*cx*sp+cy*sa),(OO:=1/Z),(xp:=int(W/2+50*OO*X)),(yp:=int(H/2-25*OO*Y)),(L:=cp*ct*sb-ca*ct*sp-sa*st+cb*(ca*st-ct*sa*sp)),(ix:=xp+yp*W),L>0 and 0<=xp<W and 0<=yp<H and OO>z[ix] and (z.__setitem__(ix,OO),o.__setitem__(ix,'.,-~:;=!*#$@'[min(11,int(L*8))])) ) for t in range(90) for p in range(210)],print('\033[H'+'\n'.join(''.join(o[y*W+x] for x in range(W)) for y in range(H)),flush=True),time.sleep(.05)))(f*.07,f*.04,[0.]*(W*H),[' ']*(W*H)) for f in range(30)]
+import math as m,time;W,H=80,22;CT=[m.cos(i*.07) for i in range(90)];ST=[m.sin(i*.07) for i in range(90)];CP=[m.cos(i*.0225) for i in range(280)];SP=[m.sin(i*.0225) for i in range(280)];[(lambda A,B,z,o:((sa:=m.sin(A)),(ca:=m.cos(A)),(sb:=m.sin(B)),(cb:=m.cos(B)),[((ct:=CT[t]),(st:=ST[t]),(cp:=CP[p]),(sp:=SP[p]),(cx:=2+ct),(cy:=st),(X:=cx*(cb*cp+sa*sb*sp)-cy*ca*sb),(Y:=cx*(sb*cp-sa*cb*sp)+cy*ca*cb),(Z:=5+ca*cx*sp+cy*sa),(OO:=1/Z),(xp:=int(W/2+50*OO*X)),(yp:=int(H/2-25*OO*Y)),(L:=cp*ct*sb-ca*ct*sp-sa*st+cb*(ca*st-ct*sa*sp)),(ix:=xp+yp*W),L>0 and 0<=xp<W and 0<=yp<H and OO>z[ix] and (z.__setitem__(ix,OO),o.__setitem__(ix,'.,-~:;=!*#$@'[min(11,int(L*8))])) ) for t in range(90) for p in range(280)],print('\033[2J\033[H'+'\n'.join(''.join(o[y*W+x] for x in range(W)) for y in range(H)),flush=True),time.sleep(.05)))(f*.07,f*.04,[0.]*(W*H),[' ']*(W*H)) for f in range(30)]
 ```
 
 ## Run it
@@ -20,11 +20,11 @@ python3.13 main.py
 ./main.py
 ```
 
-Runs in ~2.5 seconds and prints 30 frames of a rotating donut, then exits. Standard library only (`math`, `time`), Python 3.13, no network, no files, no GUI — output goes to stdout with ANSI cursor-home escapes.
+Runs in ~2.5 seconds and prints 30 frames of a rotating donut, then exits. Standard library only (`math`, `time`), Python 3.13, no network, no files, no GUI — output goes to stdout with ANSI cursor-home escapes. Revisi terbaru membersihkan layar di awal setiap frame dan memadatkan sampling torus dari 210 menjadi 280 titik agar donat tidak berlubang.
 
 ## How it works
 
-- **The torus:** a circle of radius 1 swept around a circle of radius 2 (`cx = 2 + cos θ`, `cy = sin θ`), sampled at 90 × 210 points.
+- **The torus:** a circle of radius 1 swept around a circle of radius 2 (`cx = 2 + cos θ`, `cy = sin θ`), sampled at 90 × 280 points.
 - **The spin:** each frame rotates the torus by angles `A` and `B` (rotation matrices folded into the `X`, `Y`, `Z` formulas), then perspective-projects it with `1/Z` onto an 80×22 character grid.
 - **The shading:** a luminance value `L` from the surface normal vs. a light source picks one of `.,-~:;=!*#$@` — dark to bright — so the donut looks lit and 3D.
 - **The depth:** a z-buffer (`z`) keeps only the nearest surface point per cell, so the front of the donut correctly hides the back.
